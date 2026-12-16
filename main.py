@@ -1,33 +1,29 @@
 #!/usr/bin/env python3
-"""The 3 A.M. Outage Status Page: One Calm Line.
+"""One calm status line for the 3 A.M. outage page.
 
-Writes the entry text to entry.txt in the output directory.
+Steady first, funny second: aware, on it, coffee made, and a
+concrete promise about when the next update lands.
 """
 
 import os
-from pathlib import Path
 
-TEXT = "We're aware, we're on it, and the coffee is already made. Service returns shortly; updates every 15 minutes until it does."
-
-MAX_CHARS = 140
-
-
-def check(text: str) -> str:
-    """Hold the text to the contest gate before writing anything."""
-    text = text.strip()
-    if not text:
-        raise ValueError("text must not be empty")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"text too long: {len(text)} > {MAX_CHARS} chars")
-    return text
+STATUS = (
+    "We're aware, we're on it, and the coffee is already made. "
+    "Service returns shortly; updates every 15 minutes until it does."
+)
+LIMIT = 140
 
 
-def main() -> None:
-    text = check(TEXT)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(text + "\n", encoding="utf-8")
+def post() -> None:
+    """Publish the line to entry.txt, inside the 140-char gate."""
+    if len(STATUS) > LIMIT:
+        raise ValueError(f"status line {len(STATUS)} chars, limit {LIMIT}")
+    # The grader names the folder; fall back to the house default.
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(STATUS + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    post()
